@@ -3,9 +3,12 @@ title: "JOUR 772 Data Analysis Project Notebook"
 output: html_notebook
 ---
 
-Try executing this chunk by clicking the *Run* button within the chunk or by placing your cursor inside it and pressing *Ctrl+Shift+Enter*.
+JOUR 772 Data Analysis Project Notebook
+
+Maggie Jones, Kalilu Jawara, Sofia Uriagereka, Taylor Ramirez
 
 ```{r}
+#Load Libraries 
 library(tidyverse)
 library(janitor)
 library(dplyr)
@@ -13,14 +16,16 @@ library(dplyr)
 ```
 
 ```{r}
-CapitalBikeshare_2010 <- X2010_capitalbikeshare_tripdata|>
+#Load 2011 Dataset 
+CapitalBikeshare_2011 <- X2011_capitalbikeshare_tripdata|>
   clean_names()
-```
-
-```{r}
 
 ```
 
-When you save the notebook, an HTML file containing the code and output will be saved alongside it (click the *Preview* button or press *Ctrl+Shift+K* to preview the HTML file).
+**Deliverable 2 Data Analysis:**
 
-The preview shows you a rendered HTML copy of the contents of the editor. Consequently, unlike *Knit*, *Preview* does not run any R code chunks. Instead, the output of the chunk when it was last run in the editor is displayed.
+In this 2011 Capital Bikeshare datset, there are 1,226,767 observations (rows) and nine variables (columns). The columns are: Duration [of trip], start date, end date, start station number, start station address, end station number, end station address, bike number, and member type (member or casual).
+
+We started with looking at the 2010 csv file, which only has data from September - December. An obvious initial issue we ran into was that the data for every year after 2017 is divided into monthly datasets. We are reflecting on what questions we can realistically answer with this data, and they look quite different from our initial brainstorming.
+
+Our group has decided to use 2011 as the core data set for the first part of our analysis given that it is the first full year of recorded data. Moving forward we will likely be doing a snapshot analysis of specific months as well as comparing the same months between different years to identify trends over time.
