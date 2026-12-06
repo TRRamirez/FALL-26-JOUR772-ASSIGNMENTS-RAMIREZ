@@ -1,0 +1,89 @@
+---
+title: "lab_12"
+author: "Derek Willis"
+date: "2025-01-16"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## You will need
+
+- tidytext and our usual libraries
+
+## Load libraries and establish settings
+
+**Task** Create a codeblock and load appropriate packages and settings for this lab.
+
+```{r}
+library(tidyverse)
+library(tidytext)
+library(janitor)
+library(lubridate)
+library(rvest)
+```
+
+## Questions
+
+**Q1.** You've been assigned to report a story about the leading reasons that Maryland attorneys get sanctioned by the state for misconduct. The state [publishes lists of sanctions](https://www.courts.state.md.us/attygrievance/sanctions) that contain a short text description about the situation. Load the CSV file in the data folder containing records from fiscal year 2011 onwards. Make a list of unique words from the text column, then following the example in the pre_lab, remove common "stop words" from that list and create a list of the top 10 words containing the percentage of occurrences each word represents. What's the leading word in that answer and, broadly, what do you think the top 10 words describe?
+
+**A1.** The leading word that appears in the published list of sanctions is "failing" which appears 28 times and accounts for roughly 4% of the total word occurrences. The rest of the words present in the top 10 list predictably describe patterns of attorney misconduct, especially the failure of meeting a professional responsibility to clients. The word "trust" typically has a positive association and was among the most prevalent words. However, when given the context of the rest of the words on the list, it can be inferred that in this case, trust is being referred to because the attorneys did not maintain it.
+
+```{r}
+md_sanctions <- read.csv ("data/md_attorney_sanctions.csv", header = TRUE, row.names = NULL) |> 
+  clean_names()
+
+words <- md_sanctions|>
+  select(text)|>
+  unnest_tokens(word,text)
+
+clean_words <- words|>
+  anti_join(stop_words, by = "word")
+
+unique_words <- clean_words|> 
+  distinct(word)
+
+word_count <- clean_words|>
+  count(word, sort = TRUE)
+
+top_10 <- word_count|>
+  mutate(percentage = n/sum(n)*100)|>
+  slice_max(order_by = n, n = 10) 
+```
+
+**Q2.** Let's move beyond single words to phrases. Make a list of the top 10 three-word phrases, called trigrams, based on the example from the pre_lab (you'll need to modify the example code to do this). What's the top trigram and how often does it appear? What does that phrase mean in legal terms?
+
+**A2.** The top trigram that appears is "attorney trust account" appearing 385 times, accounting for 5.7% of occurrences. As a legal phrase, attorney trust account refers to a dedicated bank account where a lawyer holds money belonging to clients or third parties separate from a law firms operating funds.
+
+```{r}
+
+trigrams <- md_sanctions|>
+  unnest_tokens(trigram, name, token = "ngrams", n = 3)|>
+  separate(trigram, c("word1", "word2", "word3"), sep = " ")|>
+  filter(!word1 %in% stop_words$word)|>
+  filter(!word2 %in% stop_words$word)|>
+  filter(!word3 %in% stop_words$word)|>
+  mutate(trigram = paste(word1, word2, word3, sep=" "))|>
+  group_by(trigram)|>
+  tally(sort=TRUE)|>
+  mutate(percent = (n/sum(n))*100)|>
+  top_n(10)
+```
+
+**Q3.** Let's drop back down to more traditional text analysis - take the top trigram from Q2 and write code to see how many times it occurs in the text column in each fiscal year. What do you think the answer produced by your code suggests? What else could you do to try and clarify the most important reasons attorneys get sanctioned?
+
+**A3.** The results show how frequently "attorney trust account" appeared in attorney sanction descriptions between 2011-2024. The results show that the year with the most sanction descriptions including "attorney trust account" was 2021 with 37 occurences. In order to further clarify the most important and prevalent reasons that attorneys get sanctioned we can explore other common bigrams or trigrams and potentially group together similar descriptions into broader categories for more contextual understanding.
+
+```{r}
+
+top_trigram <- "attorney trust account"
+
+md_sanctions|>
+  mutate(contains_trigram = str_detect(str_to_lower(name),fixed(top_trigram)))|>
+  group_by(row_names)|>
+  summarize(occurences = sum(contains_trigram, na.rm = TRUE))|>
+  arrange(as.numeric(row_names))|>
+  arrange(desc(occurences))
+```
