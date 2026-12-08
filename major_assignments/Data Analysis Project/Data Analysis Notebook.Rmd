@@ -28,4 +28,20 @@ In this 2011 Capital Bikeshare datset, there are 1,226,767 observations (rows) a
 
 We started with looking at the 2010 csv file, which only has data from September - December. An obvious initial issue we ran into was that the data for every year after 2017 is divided into monthly datasets. We are reflecting on what questions we can realistically answer with this data, and they look quite different from our initial brainstorming.
 
-Our group has decided to use 2011 as the core data set for the first part of our analysis given that it is the first full year of recorded data. Moving forward we will likely be doing a snapshot analysis of specific months as well as comparing the same months between different years to identify trends over time.
+Our group has decided to use 2011 as the first core data set for the first part of our analysis given that it is the first full year of recorded data. Moving forward we will likely be doing a snapshot analysis of specific months as well as comparing the same months between different years to identify trends over time.
+
+```{r} #Answering Question 1}
+
+#Creating a new dataset to find round trips
+
+round_trips <- CapitalBikeshare_2011|>
+  filter(start_station_number == end_station_number)
+```
+
+**Question 1:** In 2011, how many Capital Bikeshare trips were round trips? Meaning they began and ended at the same station. What were the most popular stations for these round trips?
+
+**Answer 1:**
+
+Question 2:
+
+Answer:
