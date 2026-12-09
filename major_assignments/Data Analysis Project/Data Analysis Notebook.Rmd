@@ -12,13 +12,16 @@ Maggie Jones, Kalilu Jawara, Sofia Uriagereka, Taylor Ramirez
 library(tidyverse)
 library(janitor)
 library(dplyr)
+library(readr)
 
 ```
 
 ```{r}
 #Load 2011 Dataset 
-CapitalBikeshare_2011 <- X2011_capitalbikeshare_tripdata|>
+X2011_capitalbikeshare_tripdata <- read_csv("2011-capitalbikeshare-tripdata/2011-capitalbikeshare-tripdata.csv")|>
   clean_names()
+
+Bikeshare_2011 <- X2011_capitalbikeshare_tripdata
 
 ```
 
@@ -34,7 +37,7 @@ Our group has decided to use 2011 as the first core data set for the first part 
 #Answering Question 1
 
 #Creating new dataset to find round trips 
-round_trips <- CapitalBikeshare_2011|>
+round_trips <- Bikeshare_2011|>
   filter(start_station_number == end_station_number)
 ```
 
