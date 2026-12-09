@@ -30,18 +30,29 @@ We started with looking at the 2010 csv file, which only has data from September
 
 Our group has decided to use 2011 as the first core data set for the first part of our analysis given that it is the first full year of recorded data. Moving forward we will likely be doing a snapshot analysis of specific months as well as comparing the same months between different years to identify trends over time.
 
-```{r} #Answering Question 1}
+```{r}
+#Answering Question 1
 
-#Creating a new dataset to find round trips
-
+#Creating new dataset to find round trips 
 round_trips <- CapitalBikeshare_2011|>
   filter(start_station_number == end_station_number)
 ```
 
-**Question 1:** In 2011, how many Capital Bikeshare trips were round trips? Meaning they began and ended at the same station. What were the most popular stations for these round trips?
+**Question 1:** In 2011, how many Capital Bikeshare trips were round trips? Meaning they began and ended at the same station.
 
-**Answer 1:**
+**Answer 1:** 54,658 out of 1,226,767 trips were round trips for the bikes (meaning the bike left and docked from the same station). Interestingly, many of the trips were very long or very short, ranging from 60 seconds and some over 20 hours. From this data we can deduce that these trips were not related to commutes, as those would have been point-to-point. We can also conclude that the minute-length rides were not actual rides, but failed attempts at rides.
 
-Question 2:
+```{r}
+#Answering Question 2 
 
-Answer:
+#Finding most requently used stations
+station_counts <- round_trips|>
+  group_by(start_station_number)|>
+  summarise(round_trip_count = n())|>
+  arrange(desc(round_trip_count))
+  
+```
+
+**Question 2:** What stations from 2011 had the most round trip users?
+
+**Answer 2:** Station 31217 had the most round trip rides with 3,135. This station appears to be located on the National Mall near the Smithsonian Metro station. This is not a necessarily surprising result given that this is likely one of the most heavily trafficked areas of the city and likely sees a lot of tourist groups who may be using the bikes. This likely explains the round trip significance of this docking station as people are likely using the bikes in the same area, and then returning them again to the same location once they are done.
