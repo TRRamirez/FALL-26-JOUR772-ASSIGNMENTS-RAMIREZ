@@ -7,6 +7,8 @@ JOUR 772 Data Analysis Project Notebook
 
 Maggie Jones, Kalilu Jawara, Sofia Uriagereka, Taylor Ramirez
 
+[Capital BikeShare Data](https://capitalbikeshare.com/system-data)
+
 ```{r}
 #Load Libraries 
 library(tidyverse)
@@ -59,3 +61,152 @@ station_counts <- round_trips|>
 **Question 2:** What stations from 2011 had the most round trip users?
 
 **Answer 2:** Station 31217 had the most round trip rides with 3,135. This station appears to be located on the National Mall near the Smithsonian Metro station. This is not a necessarily surprising result given that this is likely one of the most heavily trafficked areas of the city and likely sees a lot of tourist groups who may be using the bikes. This likely explains the round trip significance of this docking station as people are likely using the bikes in the same area, and then returning them again to the same location once they are done.
+
+```{r}
+#Answering Question 3 
+
+#Getting data for shutdown 1 
+first_shutdown <- bind_rows(
+  CapitalBikeshare_Dec_2018|> transmute(start = start_date),
+  CapitalBikeshare_Jan_2019|> transmute(start = start_date))
+
+#Getting data for shutdown 2 
+second_shutdown <- bind_rows(
+  CapitalBikeshare_Feb_2026|> transmute(start = started_at),
+  CapitalBikeshare_March_2026|> transmute(start = started_at),
+  CapitalBikeshare_April_2026|> transmute(start = started_at))
+
+#Finding rides taken during the weekdays
+first_daily <- first_shutdown|>
+  mutate(ride_date = as_date(start))|>
+  count(ride_date, name = "rides")|>
+  mutate(wday = wday(ride_date, week_start = 1),
+  daytype = if_else(wday <= 5, "Weekday", "Weekend"))
+
+second_daily <- second_shutdown|>
+  mutate(ride_date = as_date(start))|>
+  count(ride_date, name = "rides")|>
+  mutate(wday = wday(ride_date, week_start = 1),
+  daytype = if_else(wday <= 5, "Weekday", "Weekend"))|>
+  filter(ride_date >= as_date("2026-02-01"))
+
+#Updated Shutdown Data
+first_shutdown_complete <- updated_first_shutdown|>
+  group_by(period, daytype)|>
+  summarise(days = n(), avg_rides = round(mean(rides)))|>
+  pivot_wider(names_from = daytype, values_from = c(days, avg_rides))
+
+second_shutdown_complete <- updated_second_shutdown|>
+  group_by(period, daytype)|>
+  summarise(days = n(), avg_rides = round(mean(rides)))|>
+  pivot_wider(names_from = daytype, values_from = c(days, avg_rides))
+
+#Weekdays During Shutdown 1
+first_weekdays <- updated_first_shutdown|>
+  filter(daytype == "Weekday",
+  period == c("1 Before (Dec 1-21)", "2 Shutdown (Dec 22-Jan 25)"))
+
+first_weekdays|>
+  group_by(period)|>
+  summarise(avg_rides = mean(rides))|>
+  pivot_wider(names_from = period, values_from = avg_rides)|>
+  mutate(pct_change = (`2 Shutdown (Dec 22-Jan 25)`-`1 Before (Dec 1-21)`) /`1  Before (Dec 1-21)` * 100)
+
+#Weekdays during shutdown 2
+second_weekdays <- updated_second_shutdown|>
+  filter(daytype == "Weekday")
+
+second_weekdays|>
+  group_by(period)|>
+  summarise(avg_rides = mean(rides))|>
+  pivot_wider(names_from = period, values_from = avg_rides)|>
+  mutate(pct_change = (`2 Shutdown (Feb 14-Apr 30)`-`1 Before (Feb 1-13)`) /`1 Before (Feb 1-13)` * 100)
+
+updated_second_shutdown|>
+  group_by(month = floor_date(ride_date, "month"))|>
+  summarise(avg_rides_per_day = round(mean(rides)))
+
+#Data by Month 
+feb_daily <- CapitalBikeshare_Feb_2025|>
+  mutate(ride_date = as_date(started_at))|>
+  count(ride_date, name = "rides")|>
+  mutate(wday    = wday(ride_date, week_start = 1),
+         daytype = if_else(wday <= 5, "Weekday", "Weekend"))|>
+  filter(ride_date >= as_date("2025-02-01"))
+
+mar_daily <- CapitalBikeshare_March_2025|>
+  mutate(ride_date = as_date(started_at))|>
+  count(ride_date, name = "rides")|>
+  mutate(wday    = wday(ride_date, week_start = 1),
+         daytype = if_else(wday <= 5, "Weekday", "Weekend"))|>
+  filter(ride_date >= as_date("2025-03-01"))
+
+#Finding Final Weekday Rides per Month 
+bind_rows(
+  feb_daily|> mutate(month = "Feb 2025"),
+  mar_daily|> mutate(month = "Mar 2025"))|>
+  filter(daytype == "Weekday")|>
+  group_by(month)|>
+  summarise(avg_weekday_rides = round(mean(rides)))|>
+  pivot_wider(names_from = month, values_from = avg_weekday_rides)
+
+```
+
+**Question 3:** There have been a number of notable government shutdowns in the past decade. We examined one government shutdown from 12/22/18 - 1/25/19. We also examined the most recent government shutdown which was from 2/14/26 - 4/30/26. Our question aims to find out if the frequency of rides using Capital Bikeshare was affected during these shutdowns?
+
+**Answer 3:** During the first government shutdown in 2018-2019, there was a 30% drop in bike usage, with average trips per weekday going from 6,892 to 4,784. This decrease could be attributed to the holidays but it's still accurate to say that there was a significant drop in overall usage. The second shutdown in 2026 was harder to determine because it occurred during a change in seasons, when bike usage typically increases as temperatures rise. The number of average rides per weekday grew significantly in 2026, doubling from February to March. To find out if these numbers were unusual, we also compared February and March from 2025. This comparison still showed an increase, going from 13,873 weekday trips in February to 19,889 in March. This could be explained by the fact that February of 2026 saw significant amounts of snow in the area which likely limited usage.
+
+```{r}
+#Answering Question 4 
+
+#Combining Festival Month Data
+rides_15 <- bind_rows(CapitalBikeshare_March_2015,
+                      CapitalBikeshare_April_2015)
+
+rides_25 <- bind_rows(CapitalBikeshare_March_2025,
+                      CapitalBikeshare_April_2025)
+
+#Comparing Daily Rides 
+daily_15 <- rides_15|>
+  mutate(ride_date = as_date(start_date))|>
+  count(ride_date, name = "rides")
+
+daily_25 <- rides_25|>
+  mutate(ride_date = as_date(started_at))|>
+  count(ride_date, name = "rides")
+
+#Finding Rides During Festival Dates 
+festival_15 <- daily_15|>
+  filter(ride_date >= as_date("2015-03-20"), ride_date <= as_date("2015-04-12"))
+
+festival_25 <- daily_25|>
+  filter(ride_date >= as_date("2025-03-20"), ride_date <= as_date("2025-04-13"))
+
+#Finding Total Number of Rides 
+festival_15 |> summarise(days = n(), total_rides = sum(rides), avg_rides = round(mean(rides)))
+festival_25 |> summarise(days = n(), total_rides = sum(rides), avg_rides = round(mean(rides)))
+
+festival_days_15 <- festival_15|> rename(rides_15 = rides)
+
+festival_days_25 <- festival_25|>
+  filter(ride_date <= as_date("2025-04-12"))|>
+  rename(rides_25 = rides)
+
+#Finding Total Rides During Festivals 
+bind_cols(festival_days_15, festival_days_25)
+
+total_15 <- sum(festival_15$rides)
+total_25 <- sum(festival_days_25$rides)
+
+festival_15 |> summarise(total_rides = sum(rides))
+festival_25 |> summarise(total_rides = sum (rides))
+
+bind_cols(
+  festival_15 |> summarise(total_rides_2015 = sum(rides)),
+  festival_25 |> summarise(total_rides_2025 = sum(rides)))
+
+```
+
+**Question 4:** The climates and tourism rates have changed signififcantly over the past ten years, but the annual Cherry Blossom Festival remains a big draw to the area for tourists. Our question aims to find out if there is any relationship between the frequency of bike rides during peak cherry blossom season in 2015 (3/20/15 - 4/12/15) and 2025 (3/20/25 - 4/13/25)?
+
+**Answer 4:** There was a large increase in bike usage during peak cherry blossom bloom from 2015 to 2025. In 2015, (3/20-4/12) there were 213,894 rides, the same days in 2025 showed 542,119 rides. Part of this increase could be due to the general increase in Capital Bikeshare usage as it grew throughout the region, since the company was only a few years old in 2015. However, these numbers correlate with [other reports](https://mayor.dc.gov/release/mayor-bowser-and-national-cherry-blossom-festival-announce-estimated-16-million-people) of increased tourism during cherry blossom season post-pandemic.
