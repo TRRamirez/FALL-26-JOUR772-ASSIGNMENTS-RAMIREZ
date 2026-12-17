@@ -24,7 +24,6 @@ X2011_capitalbikeshare_tripdata <- read_csv("2011-capitalbikeshare-tripdata/2011
   clean_names()
 
 Bikeshare_2011 <- X2011_capitalbikeshare_tripdata
-
 ```
 
 **Deliverable 2 Data Analysis:**
@@ -61,6 +60,44 @@ station_counts <- round_trips|>
 **Question 2:** What stations from 2011 had the most round trip users?
 
 **Answer 2:** Station 31217 had the most round trip rides with 3,135. This station appears to be located on the National Mall near the Smithsonian Metro station. This is not a necessarily surprising result given that this is likely one of the most heavily trafficked areas of the city and likely sees a lot of tourist groups who may be using the bikes. This likely explains the round trip significance of this docking station as people are likely using the bikes in the same area, and then returning them again to the same location once they are done.
+
+```{r}
+#Load Data
+
+#December 2018
+X201812_capitalbikeshare_tripdata <- read_csv("201812-capitalbikeshare-tripdata/201812-capitalbikeshare-tripdata.csv")|>
+  clean_names()
+
+CapitalBikeshare_Dec_2018 <- X201812_capitalbikeshare_tripdata
+
+
+#January 2019
+X201901_capitalbikeshare_tripdata <- read_csv("201901-capitalbikeshare-tripdata/201901-capitalbikeshare-tripdata.csv")|>
+  clean_names()
+
+CapitalBikeshare_Jan_2019 <- X201901_capitalbikeshare_tripdata
+
+
+#February 2026
+X202602_capitalbikeshare_tripdata <- read_csv("202602-capitalbikeshare-tripdata/202602-capitalbikeshare-tripdata.csv")|>
+  clean_names()
+
+CapitalBikeshare_Feb_2026 <- X202602_capitalbikeshare_tripdata
+
+
+#March 2026 
+X202603_capitalbikeshare_tripdata <- read_csv("202603-capitalbikeshare-tripdata/202603-capitalbikeshare-tripdata.csv")|>
+  clean_names()
+
+CapitalBikeshare_March_2026 <- X202603_capitalbikeshare_tripdata
+
+
+#April 2026  
+X202604_capitalbikeshare_tripdata <- read_csv("202604-capitalbikeshare-tripdata/202604-capitalbikeshare-tripdata.csv")|>
+  clean_names()
+
+CapitalBikeshare_April_2026 <- X202604_capitalbikeshare_tripdata
+```
 
 ```{r}
 #Answering Question 3 
@@ -230,3 +267,9 @@ Nov_Temp <- bind_rows(list(Nov_By_Year, Ave_Temp_Sheet1))
 **Question 5:** The past few years, the month of November has been extremely warm. 2024 and 2026 have had some of the historically highest average temperatures in D.C. Our question aims to answer if this is reflected in the Capital Bikeshare data, were there more rides during this November than in years past?
 
 **Answer 5:** This dataframe does reveal a notable trend. Both 2023 and 2025 had lower average temperatures and a lower number of recorded rides. Both 2024 and 2026 saw both average temperatures and number of recorded rides increase by a significant margin. A stronger way to analyze this would be to run a t-test over a larger sample size to test the strength of that correlation, determining whether or not it is a statistically significant difference to make inferences off of.
+
+**Project Memo:** The findings we found most interesting all indicated something about how the bikes were being used. From the first two questions about the frequency of round trip rides, we found that the most common bike dock for a round-trip was right by the National Mall, which indicates tourism-based usage. Comparing peak cherry blossom season in 2015 and 2025 shows a marked increase in usage in the space of that decade, as both the bikes and the trees have become more popular. Interestingly, when comparing two government shutdowns, one in 2018 and the other in 2026, the data was very different. The 2018 shutdown (which occurred during the winter holidays) saw a 30% drop, while the 2026 one saw the rates increase doubly over the shutdown period, which occurred during the spring. Finally, as we hypothesized, the freakishly warm Novembers in 2024 and 2026 saw considerable increases in ridership. Some of our findings were accidental – like the 60-second or 24-hour long trips we discovered while looking at the round-trip data, and gave us ideas for future reporting.
+
+Ultimately, the data is very thorough. The limitations it posed to our initial questions were due to the fact that we only had one kind of data.. If we had medical reports or police reports, we could combine our analyses to address the questions we first came up with. We’d also been interested in demographic data, to see if it painted a portrait of the capital bikeshare users. We’d assumed the information would be limited, and that we would have to do a lot of deducing where people likely lived or worked based on the addresses of the stations where they picked up and docked their bikes, and in a way we were right! The only demographic data these sets contained was regarding the membership type: casual or member.  Another thing that was slightly complicated was that the data was organized differently – the data started to be collected in 2010, but it wasn’t for the full year, as the bikes weren’t rolled out in January. For 2011, the data is still in a full-year csv. But starting in 2012, the years started to be sorted into quarterly csv sheets, and since 2018 the data began to be sorted in monthly sheets.
+
+In terms of future reporting, we still think that police and medical reports would be crucial for understanding how the bikes fit in with the city’s ecosystem. We also would like to know more about where and when the extensive bike/bus lane construction has occurred across the city. We would want to talk to employees from WMATA, DDOT, and DGS, to understand what their end goals are for this kind of public transit system’s relationship to the city, and the considerations they had in mind when designing the construction. We would also want to interview someone who works for Capital Bikeshare, about what sort of interruptions they’ve noticed in their rider base over the years, and we’d want to ask them about future changes to pricing, station locations, and for any response to the relationships between the bikes and crime and/or traffic accidents.
